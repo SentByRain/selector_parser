@@ -1,5 +1,7 @@
-# Selector Parser Widget
-
+<h1 align="center"> Selector Parser Widget </h1>
+<p align="center">
+  <img  src="https://raw.githubusercontent.com/SentByRain/selector_parser/main/img/design.png"> </img>
+</p>
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.0.0-blue.svg" alt="Version">
   <img src="https://img.shields.io/badge/tampermonkey-compatible-green.svg" alt="Tampermonkey">
@@ -33,21 +35,20 @@
 - Очистите весь текст, вместо него вставьте код из спойлера ниже
   <details> 
       <summary>Код для Tampermonkey</summary>
-      ###### _master-версия_
-      ```js
+    
         // ==UserScript==
-        // @name         Selector parser old
-        // @version      1.6.1
+        // @name         Selector parser
+        // @version      dynamic
         // @description  Widget for parsing selectors of target elements
         // @author       Anton Edigarev
         // @match        *://*/*
-        // @require      
-        // @downloadURL  
-        // @updateURL
+        // @require      https://github.com/SentByRain/selector_parser/raw/main/bundle.js
+        // @downloadURL  https://github.com/SentByRain/selector_parser/raw/main/bundle.js
+        // @updateURL    https://github.com/SentByRain/selector_parser/raw/main/bundle.js
         // @run-at       document-ready
         // @grant        none
         // ==/UserScript==
-      ``` 
+  
   </details>
 
 - Вставьте скопированный код
@@ -55,15 +56,16 @@
 
 ✅ Готово! Виджет будет доступен на всех сайтах.
 
-### How to use it || Ручной выбор элементов
 
-1. **Нажмите кнопку редактирования [✏️]**
+## How to use it || Ручной выбор элементов
+
+1. **Нажмите кнопку редактирования ✏️**
 
    - Поле селектора станет желтым
    - Появятся кнопки навигации (↑ ↓)
    - Курсор изменится на режим выбора
 
-2. **Кликните на элемент на странице**
+2. **Кликните по элементу на странице**
 
    - Элемент будет подсвечен красным оверлеем
    - Селектор автоматически появится в поле
@@ -75,16 +77,6 @@
 
 - **Enter** - Подтвердить выбор
 - **Escape** - Отменить выбор
-
-#### Визуальные подсказки:
-
-```css
-/* Цвета полей */
-🟡 Желтый - Режим редактирования активен
-⚪ Белый - Обычный режим
-🟠 Оранжевый - Новый параметр без названия
-🔵 Серый - Сохраненный параметр
-```
 
 ### Поиск по готовому селектору
 
@@ -144,3 +136,4 @@
 ## 👨‍💻 Автор - **@a.edigarev**
 
 ## 👨‍💼 Team Lead - **@alekse.kozlov**
+
