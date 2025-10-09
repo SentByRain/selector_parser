@@ -270,26 +270,99 @@
   };
   var p = n(669);
   const u = (e) => {
-      let t = [];
-      const n = e.getAttribute("id");
-      if ((n && t.push(`#${n}`), e.classList.length)) {
-        const n = Array.from(e.classList).map((e) =>
-          /[:\[\]]/.test(e) ? "" : `.${e}`
-        );
-        t = [...t, ...n];
-      }
-      return t.join("");
+      const t = e.split("__");
+      if (t.length < 2) return !1;
+      const n = t.slice(-1)[0];
+      if ("" === n) return !1;
+      const o = /\b\w*[A-Z]{2}\w*\b/g.test(n),
+        r = /[aeiou]/i.test(n),
+        s = /[bcdfghjklmnpqrstvwxyz]/i.test(n);
+      return (
+        /\d/.test(n) ||
+        o ||
+        !r ||
+        !s ||
+        (function (e) {
+          const t = e.toLowerCase();
+          return /q[bcdfghjklmnoprstvwxyz]|[bcdfghjklmnpqrstvwxyz]q|j[bcdfghjklnopqrstuvwxz]|[bfkpvw]j|b[pz]|f[pq]|k[qz]|v[qz]|w[qz]|x[jkqvwxz]|c[qz]/.test(
+            t
+          );
+        })(n) ||
+        ((e) => {
+          const t = (function (e) {
+            return e.includes("_")
+              ? e.split("_")
+              : e.replace(/([a-z])([A-Z])/g, "$1 $2").split(" ");
+          })(e);
+          return t.some(
+            (e) =>
+              !(function (e) {
+                return (
+                  !!new Set([
+                    "is",
+                    "no",
+                    "in",
+                    "on",
+                    "up",
+                    "go",
+                    "at",
+                    "js",
+                    "sr",
+                    "ui",
+                    "el",
+                    "id",
+                    "lg",
+                    "md",
+                    "sm",
+                    "xl",
+                    "px",
+                    "em",
+                  ]).has(e.toLowerCase()) || e.length > 2
+                );
+              })(e)
+          );
+        })(n)
+      );
     },
     y = (e) => 1 === document.querySelectorAll(e).length,
-    m = (e) => {
+    m = (e, t) => {
+      if (!t) return !0;
+      const n = t + e,
+        o = document.querySelectorAll(n);
+      return !!o && document.querySelectorAll(t).length !== o.length;
+    },
+    h = (e) => {
+      const t = (e) => /[:\[\]]/.test(e);
+      let n = [];
+      const o = e.getAttribute("id");
+      if (y(o)) return o;
+      o && n.push(`#${o}`);
+      const r = Array.from(e.classList);
+      if (r.length)
+        for (const e of r)
+          if (!t(e) && m(`.${e}`, n.join(""))) {
+            if (u(e)) {
+              const t = e.split("__");
+              t.splice(-1);
+              const o = t.join("__");
+              n.push(`[class*='${o}']`);
+              continue;
+            }
+            n.push(`.${e}`);
+          }
+      return n.length || n.push(e.tagName.toLowerCase()), n.join("");
+    },
+    g = (e) => {
       let t = e,
         n = "";
       try {
         do {
           let e = t.parentElement,
             o = Array.from(e.children).findIndex((e) => e === t),
-            r = `${u(t)}:nth-child(${o + 1})`;
-          (n = n ? `${r} > ${n}` : `${r}`), (t = e);
+            r = h(t),
+            s = `:nth-child(${o + 1})`,
+            a = m(s, r) ? r + s : r;
+          (n = n ? `${a} > ${n}` : `${a}`), (t = e);
         } while (!y(n));
       } catch (e) {
         console.error("specific selector not found");
@@ -304,7 +377,7 @@
       }
       return n;
     };
-  function h(e) {
+  function f(e) {
     if (!e || !e.isConnected) return;
     const t = e.parentElement;
     t.style.position = "relative";
@@ -330,7 +403,7 @@
           }, 300);
       }, 2e3);
   }
-  const g = (e, t) => {
+  const b = (e, t) => {
       const n = [];
       return (
         e.forEach(([e, o]) => {
@@ -343,12 +416,12 @@
         n
       );
     },
-    f = (e, t, n) =>
+    x = (e, t, n) =>
       t.map((t) => {
         const { analizatorType: o, score: r } = t;
         return { parameter: e, analizatorType: o, node: n, score: r };
       });
-  function b(e = "Новый параметр", t = !0, o = null) {
+  function v(e = "Новый параметр", t = !0, o = null) {
     const r = document.createElement("div");
     (r.className = "parameter-wrapper"),
       Object.assign(r.style, {
@@ -541,7 +614,7 @@
             1 === e.length &&
               e[0].scrollIntoView({ behavior: "smooth", block: "center" }),
               Array.from(e).forEach((e) => {
-                h(e);
+                f(e);
               });
           } catch (e) {
             console.error("Ошибка при выполнении селектора:", e);
@@ -720,7 +793,7 @@
               document.body.addEventListener("mousedown", y, !0),
               document.body.addEventListener("mouseup", y, !0),
               document.body.addEventListener("contextmenu", y, !0);
-            const g = (t) => {
+            const m = (t) => {
               if (
                 (((t) => {
                   if (t.target !== i && t.target !== l) return;
@@ -729,11 +802,11 @@
                   let o;
                   if (t.target === i) {
                     const e = n.parentElement;
-                    (o = m(e)), h(e), u.push(e);
+                    (o = g(e)), f(e), u.push(e);
                   }
                   if (t.target === l) {
                     const e = u.slice(-2)[0];
-                    (o = m(e)), h(e), u.splice(-1);
+                    (o = g(e)), f(e), u.splice(-1);
                   }
                   (l.disabled = 1 === u.length), c(l), (e.value = o);
                 })(t),
@@ -750,26 +823,26 @@
                 "click" === t.type &&
                 !o.contains(r)
               ) {
-                const t = m(r);
+                const t = g(r);
                 (e.value = t),
                   (e.title = r.textContent?.trim().substring(0, 100) || t),
-                  h(r);
+                  f(r);
               }
               (e.readOnly = !0),
                 (e.style.color = "#e0e0e0"),
-                document.body.removeEventListener("click", g, !0),
+                document.body.removeEventListener("click", m, !0),
                 document.body.removeEventListener("click", y, !0),
                 document.body.removeEventListener("mousedown", y, !0),
                 document.body.removeEventListener("mouseup", y, !0),
                 document.body.removeEventListener("contextmenu", y, !0),
                 a.remove();
             };
-            document.body.addEventListener("click", g, !0),
+            document.body.addEventListener("click", m, !0),
               document.body.addEventListener("keypress", (e) => {
-                "Enter" === e.key && g(e);
+                "Enter" === e.key && m(e);
               }),
               document.body.addEventListener("keydown", (e) => {
-                "Escape" === e.key && g(e);
+                "Escape" === e.key && m(e);
               }),
               e.focus();
           }),
@@ -785,7 +858,7 @@
       r
     );
   }
-  function x() {
+  function k() {
     const e = (function () {
       const e = document.createElement("button");
       return (
@@ -937,8 +1010,8 @@
       searchLabel: a,
       searchInput: u,
       searchButtonsDiv: y,
-      pasteBtn: x,
-      searchBtn: k,
+      pasteBtn: m,
+      searchBtn: h,
     } = (function () {
       const e = document.createElement("label");
       (e.textContent = "Поиск по селектору:"),
@@ -1013,7 +1086,7 @@
     })();
     t.appendChild(a), t.appendChild(u), t.appendChild(y);
     const {
-      resultsHeaderContainer: w,
+      resultsHeaderContainer: k,
       resultsContainer: E,
       addParamBtn: C,
       clearAllBtn: L,
@@ -1107,11 +1180,11 @@
         }
       );
     })();
-    t.appendChild(w), t.appendChild(E);
+    t.appendChild(k), t.appendChild(E);
     const {
-      buttonsDiv: S,
-      parseBtn: j,
-      downloadBtn: A,
+      buttonsDiv: j,
+      parseBtn: S,
+      downloadBtn: z,
     } = (function () {
       const e = document.createElement("div");
       Object.assign(e.style, {
@@ -1157,14 +1230,14 @@
         { buttonsDiv: e, parseBtn: t, downloadBtn: n }
       );
     })();
-    t.appendChild(S),
+    t.appendChild(j),
       document.body.appendChild(t),
       (function (e, t) {
         const n = i[e.value];
         n &&
           Object.keys(n).length > 0 &&
           Object.keys(n).forEach((e) => {
-            const n = b(e, !1, t);
+            const n = v(e, !1, t);
             t.appendChild(n);
           });
       })(s, E),
@@ -1178,9 +1251,9 @@
           searchInput: a,
           pasteBtn: u,
           searchBtn: y,
-          addParamBtn: x,
-          clearAllBtn: k,
-          parseBtn: w,
+          addParamBtn: m,
+          clearAllBtn: h,
+          parseBtn: k,
           downloadBtn: E,
         } = e;
         o.addEventListener("click", () =>
@@ -1218,7 +1291,7 @@
                 o = i[n];
               if (o && Object.keys(o).length > 0)
                 Object.keys(o).forEach((e) => {
-                  const n = b(e, !1, t);
+                  const n = v(e, !1, t);
                   t.appendChild(n);
                 });
               else {
@@ -1241,7 +1314,7 @@
           u.addEventListener("click", async () => {
             try {
               const e = await navigator.clipboard.readText();
-              (a.value = e), v(e);
+              (a.value = e), w(e);
             } catch (e) {
               console.error("Не удалось прочитать буфер обмена:", e),
                 (0, p.showPopup)(
@@ -1251,22 +1324,22 @@
                 );
             }
           }),
-          y.addEventListener("click", () => v(a.value)),
+          y.addEventListener("click", () => w(a.value)),
           a.addEventListener("keypress", (e) => {
-            "Enter" === e.key && v(a.value);
+            "Enter" === e.key && w(a.value);
           }),
-          x.addEventListener("mouseenter", () => {
-            (x.style.background = "#7a1bb8"),
-              (x.style.transform = "scale(1.1)");
+          m.addEventListener("mouseenter", () => {
+            (m.style.background = "#7a1bb8"),
+              (m.style.transform = "scale(1.1)");
           }),
-          x.addEventListener("mouseleave", () => {
-            (x.style.background = "#8a2be2"), (x.style.transform = "scale(1)");
+          m.addEventListener("mouseleave", () => {
+            (m.style.background = "#8a2be2"), (m.style.transform = "scale(1)");
           }),
-          x.addEventListener("click", () =>
+          m.addEventListener("click", () =>
             (function (e) {
               const t = document.getElementById("placeholder-text");
               t && t.remove();
-              const n = b("Новый параметр", !0, e);
+              const n = v("Новый параметр", !0, e);
               e.appendChild(n);
               const o = n.querySelector('input[placeholder*="название"]');
               o &&
@@ -1276,14 +1349,14 @@
                 n.scrollIntoView({ behavior: "smooth", block: "nearest" });
             })(s)
           ),
-          k.addEventListener("mouseenter", () => {
-            (k.style.background = "#c82333"),
-              (k.style.transform = "scale(1.1)");
+          h.addEventListener("mouseenter", () => {
+            (h.style.background = "#c82333"),
+              (h.style.transform = "scale(1.1)");
           }),
-          k.addEventListener("mouseleave", () => {
-            (k.style.background = "#dc3545"), (k.style.transform = "scale(1)");
+          h.addEventListener("mouseleave", () => {
+            (h.style.background = "#dc3545"), (h.style.transform = "scale(1)");
           }),
-          k.addEventListener("click", () =>
+          h.addEventListener("click", () =>
             (function (e) {
               confirm("Очистить все селекторы?") &&
                 e.querySelectorAll(".parameter-wrapper").forEach((e) => {
@@ -1294,7 +1367,7 @@
                 });
             })(s)
           ),
-          w.addEventListener("click", () =>
+          k.addEventListener("click", () =>
             (function (e, t) {
               const n = e.value,
                 o = i[n];
@@ -1352,11 +1425,11 @@
                         nodeAnalyzators: n,
                       }) => {
                         if (r.isLeaf()) {
-                          const n = g(t, r);
-                          n.length && s.push(...f(e, n, r));
+                          const n = b(t, r);
+                          n.length && s.push(...x(e, n, r));
                         }
-                        const o = g(n, r);
-                        o.length && s.push(...f(e, o, r));
+                        const o = b(n, r);
+                        o.length && s.push(...x(e, o, r));
                       }
                     ),
                       (o = r.isLeaf() ? r.findNextNode() : r.getFirstChild()),
@@ -1394,7 +1467,7 @@
                     let { parameter: t, analizatorType: n, node: o } = e;
                     return (
                       "content" === n && (o = o.findNextNode()),
-                      { parameter: t, selector: m(o.node), element: o.node }
+                      { parameter: t, selector: g(o.node), element: o.node }
                     );
                   });
                 })(s),
@@ -1429,7 +1502,7 @@
                   o && o.textContent === e.parameter && (n = t);
                 }),
                   n ||
-                    ((n = b(e.parameter || "Без названия", !1, t)),
+                    ((n = v(e.parameter || "Без названия", !1, t)),
                     t.appendChild(n));
                 const o = n.querySelector(
                   'input[type="text"]:not([placeholder*="название"])'
@@ -1461,7 +1534,7 @@
                             behavior: "smooth",
                             block: "center",
                           }),
-                            h(e);
+                            f(e);
                         });
                       } catch (e) {
                         console.error("Ошибка при выполнении селектора:", e),
@@ -1533,12 +1606,12 @@
         select: s,
         resultsContainer: E,
         searchInput: u,
-        pasteBtn: x,
-        searchBtn: k,
+        pasteBtn: m,
+        searchBtn: h,
         addParamBtn: C,
         clearAllBtn: L,
-        parseBtn: j,
-        downloadBtn: A,
+        parseBtn: S,
+        downloadBtn: z,
       }),
       (function (e) {
         let t = !1,
@@ -1578,7 +1651,7 @@
           });
       })(t);
   }
-  function v(e) {
+  function w(e) {
     if (e.trim())
       try {
         const t = document.querySelectorAll(e);
@@ -1591,12 +1664,12 @@
         if (1 === t.length) {
           const e = t[0];
           e.scrollIntoView({ behavior: "smooth", block: "center" }),
-            h(e),
+            f(e),
             (0, p.showPopup)("Элемент найден и выделен", "success", 2e3);
         } else
           (0, p.showPopup)(`Найдено ${t.length} элементов`, "info", 2e3),
             Array.from(t).forEach((e) => {
-              h(e);
+              f(e);
             });
       } catch (e) {
         (0, p.showPopup)("Неверный CSS-селектор: " + e.message, "error", 3e3);
@@ -1604,6 +1677,6 @@
     else (0, p.showPopup)("Пожалуйста, введите селектор", "warning", 3e3);
   }
   "loading" === document.readyState
-    ? document.addEventListener("DOMContentLoaded", x)
-    : x();
+    ? document.addEventListener("DOMContentLoaded", k)
+    : k();
 })();
